@@ -57,7 +57,7 @@
     tg?.ready();
     tg?.expand();
 
-    const CATALOG_API = "https://nur-life-srm-git-main-nur-cba0.vercel.app/api/public/catalog";
+    const CATALOG_API = "https://nur-life-srm.vercel.app/api/public/catalog";
     const app = document.getElementById("app");
 
     function escapeHtml(value) {
@@ -113,11 +113,16 @@
             '<div class="product-name">' + escapeHtml(product.name) + '</div>' +
             '<div class="unit">' + escapeHtml(product.unit || "") + '</div>' +
             '<div class="product-bottom"><div class="price">' + price + '</div>' +
-            '<button class="btn" type="button" onclick="addToCart(\'' + escapeHtml(product.name).replace(/\\'/g, "\\\\'") + '\')">Уточнить</button></div></article>';
+            '<button class="btn" type="button" data-product-name="' + escapeHtml(product.name) + '">Уточнить</button></div></article>';
         }).join("");
         return '<section><h2 class="category">' + escapeHtml(title) + '</h2><div class="products">' + cards + '</div></section>';
       }).join("");
     }
+
+    app.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-product-name]");
+      if (button) addToCart(button.dataset.productName);
+    });
 
     fetch(CATALOG_API, { method: "GET", cache: "no-store" })
       .then((response) => {
