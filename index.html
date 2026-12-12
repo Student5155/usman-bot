@@ -1,185 +1,137 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>NUR.LIFE Market</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        body {
-            /* Вот твоя картинка, которая теперь будет фоном! */
-            background-image: url('https://raw.githubusercontent.com/Student5155/usman-bot/main/fon.jpg');
-            background-size: cover;       /* Растягивает картинку на весь экран */
-            background-position: center;  /* Центрирует картинку */
-            background-attachment: fixed; /* Фон стоит на месте при прокрутке */
-            background-repeat: no-repeat;
-            
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            color: #000000;
-            margin: 0;
-            padding: 15px;
-            padding-bottom: 80px;
-            min-height: 100vh;
-        }
-
-        h1 {
-            text-align: center;
-            font-size: 24px;
-            margin-bottom: 20px;
-            color: #ffffff; /* Белый цвет, чтобы видно на любом фоне */
-            text-shadow: 0 2px 4px rgba(0,0,0,0.7); /* Тень для читаемости */
-        }
-
-        .category {
-            font-size: 18px;
-            font-weight: bold;
-            margin-top: 25px;
-            margin-bottom: 12px;
-            padding-left: 10px;
-            border-left: 4px solid #3390ec;
-            color: #ffffff;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-        }
-
-        .product {
-            /* Полупрозрачный белый фон карточки, чтобы текст читался поверх картинки */
-            background-color: rgba(255, 255, 255, 0.92);
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-        }
-
-        .product img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            background-color: #e0e0e0;
-        }
-
-        .product-name {
-            font-weight: bold;
-            font-size: 16px;
-            margin-bottom: 6px;
-        }
-
-        .product-desc {
-            font-size: 13px;
-            color: #444444;
-            margin-bottom: 10px;
-            line-height: 1.4;
-        }
-
-        .product-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .price {
-            font-weight: bold;
-            color: #27ae60;
-            font-size: 16px;
-        }
-
-        .btn {
-            background-color: #3390ec;
-            color: #ffffff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-        }
-
-        .btn:active {
-            opacity: 0.8;
-            transform: scale(0.98);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#13251f">
+  <title>NUR.LIFE Market</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 16px 14px 90px; min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #18231f;
+      background: linear-gradient(rgba(12, 29, 23, .72), rgba(12, 29, 23, .82)),
+        url("https://raw.githubusercontent.com/Student5155/usman-bot/main/fon.jpg") center / cover fixed;
+    }
+    header { text-align: center; color: #fff; padding: 12px 0 20px; }
+    header h1 { margin: 0; font-size: 25px; letter-spacing: 2px; }
+    header p { margin: 7px 0 0; color: #d5e4da; font-size: 13px; }
+    #status { color: #fff; text-align: center; padding: 24px 12px; }
+    .category { color: #fff; font-size: 17px; font-weight: 700; margin: 25px 2px 12px; }
+    .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .product {
+      min-width: 0; background: rgba(255,255,255,.97); border-radius: 15px;
+      padding: 10px; box-shadow: 0 5px 18px rgba(0,0,0,.18);
+      display: flex; flex-direction: column;
+    }
+    .product img, .placeholder {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: contain;
+      border-radius: 10px; background: #f0f2ef;
+    }
+    .placeholder { display: grid; place-items: center; color: #8a978f; font-size: 12px; }
+    .product-name { font-weight: 650; font-size: 14px; line-height: 1.35; margin: 10px 0 8px; overflow-wrap: anywhere; }
+    .unit { color: #758078; font-size: 12px; margin-top: auto; min-height: 17px; }
+    .product-bottom { display: flex; flex-direction: column; gap: 9px; margin-top: 9px; }
+    .price { font-weight: 750; color: #16744c; font-size: 14px; }
+    .btn {
+      width: 100%; border: 0; border-radius: 9px; padding: 10px 8px;
+      background: #1c7952; color: white; font-size: 13px; font-weight: 650;
+    }
+    .btn:active { opacity: .8; }
+    .error { background: #fff; color: #8a2525; border-radius: 12px; padding: 16px; line-height: 1.5; }
+    @media (min-width: 620px) { body { max-width: 900px; margin: auto; } .products { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+  </style>
 </head>
 <body>
+  <header>
     <h1>NUR.LIFE MARKET</h1>
-    <div id="app">Загрузка товаров...</div>
+    <p>Каталог товаров</p>
+  </header>
+  <main id="app"><div id="status">Загружаем актуальный каталог…</div></main>
 
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-        tg.expand();
+  <script>
+    const tg = window.Telegram?.WebApp;
+    tg?.ready();
+    tg?.expand();
 
-        const products = [
-            { 
-                category: "Витамины и БАДы", 
-                name: "AKSUVITAL Vitamin D3 + K2", 
-                desc: "2000/5000/10000 IU. Для костей, зубов и иммунитета.", 
-                price: "от 800₽",
-                image: "https://raw.githubusercontent.com/Student5155/usman-bot/main/2026-09-01%2019.38.44.jpg"
-            },
-            { 
-                category: "Витамины и БАДы", 
-                name: "Black Seed Oil (Черный тмин)", 
-                desc: "150 капсул. Масло холодного отжима для общего укрепления.", 
-                price: "1200₽",
-                image: "https://raw.githubusercontent.com/Student5155/usman-bot/main/2026-09-01%2019.39.13.jpg"
-            },
-            { 
-                category: "Красота и Молодость", 
-                name: "Nutraxin Collagen Booster", 
-                desc: "Растительный коллаген. 300г. Веганский состав.", 
-                price: "1500₽",
-                image: "https://raw.githubusercontent.com/Student5155/usman-bot/main/2026-09-01%2019.39.21.jpg"
-            },
-            { 
-                category: "Натуральные продукты", 
-                name: "Кыст Аль-Хинди (Капсулы)", 
-                desc: "100 капсул. Натуральный корень из Индии.", 
-                price: "900₽",
-                image: "https://raw.githubusercontent.com/Student5155/usman-bot/main/2026-09-01%2019.39.37.jpg"
-            },
-            { 
-                category: "Натуральные продукты", 
-                name: "Чай Расторопша (Minor)", 
-                desc: "20 пакетиков. Натуральная защита и очистка печени.", 
-                price: "450₽",
-                image: "https://raw.githubusercontent.com/Student5155/usman-bot/main/2026-09-01%2019.39.43.jpg"
-            }
-        ];
+    const CATALOG_API = "https://nur-life-srm-git-main-nur-cba0.vercel.app/api/public/catalog";
+    const app = document.getElementById("app");
 
-        const app = document.getElementById('app');
-        let html = '';
-        let currentCategory = '';
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
 
-        products.forEach(p => {
-            if (p.category !== currentCategory) {
-                currentCategory = p.category;
-                html += `<div class="category">${currentCategory}</div>`;
-            }
-            
-            html += `
-                <div class="product">
-                    ${p.image ? `<img src="${p.image}" alt="${p.name}">` : ''}
-                    <div class="product-name">${p.name}</div>
-                    <div class="product-desc">${p.desc}</div>
-                    <div class="product-bottom">
-                        <span class="price">${p.price}</span>
-                        <button class="btn" onclick="addToCart('${p.name}')">В корзину</button>
-                    </div>
-                </div>
-            `;
+    function addToCart(name) {
+      if (tg?.showPopup) {
+        tg.showPopup({
+          title: "NurLife",
+          message: "Чтобы уточнить наличие и оформить заказ: " + name,
+          buttons: [{ type: "ok", text: "Понятно" }]
         });
+      } else {
+        alert("Чтобы оформить заказ, откройте магазин через Telegram.");
+      }
+    }
 
-        app.innerHTML = html;
+    function renderCatalog(data) {
+      const products = data.products || [];
+      const categories = data.categories || [];
+      if (!products.length) {
+        app.innerHTML = '<div id="status">Сейчас в каталоге нет активных товаров.</div>';
+        return;
+      }
 
-        function addToCart(productName) {
-            tg.showPopup({
-                title: 'Успешно!',
-                message: `Товар "${productName}" добавлен в корзину.`,
-                buttons: [{type: 'ok'}]
-            });
-        }
-    </script>
+      const categoryOrder = new Map(categories.map((item, index) => [item.id, index]));
+      const grouped = new Map();
+      products.forEach((product) => {
+        const key = product.categoryId || "uncategorized";
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(product);
+      });
+
+      const groups = [...grouped.entries()].sort((a, b) => {
+        if (a[0] === "uncategorized") return 1;
+        if (b[0] === "uncategorized") return -1;
+        return (categoryOrder.get(a[0]) ?? 999) - (categoryOrder.get(b[0]) ?? 999);
+      });
+
+      app.innerHTML = groups.map(([categoryId, items]) => {
+        const title = items[0]?.categoryName || "Другие товары";
+        const cards = items.map((product) => {
+          const image = product.image
+            ? '<img loading="lazy" src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" onerror="this.outerHTML=\'<div class=&quot;placeholder&quot;>Фото скоро появится</div>\'">'
+            : '<div class="placeholder">Фото скоро появится</div>';
+          const price = product.price == null
+            ? "Уточняйте у менеджера"
+            : new Intl.NumberFormat("ru-RU").format(product.price) + " ₽";
+          return '<article class="product">' + image +
+            '<div class="product-name">' + escapeHtml(product.name) + '</div>' +
+            '<div class="unit">' + escapeHtml(product.unit || "") + '</div>' +
+            '<div class="product-bottom"><div class="price">' + price + '</div>' +
+            '<button class="btn" type="button" onclick="addToCart(\'' + escapeHtml(product.name).replace(/\\'/g, "\\\\'") + '\')">Уточнить</button></div></article>';
+        }).join("");
+        return '<section><h2 class="category">' + escapeHtml(title) + '</h2><div class="products">' + cards + '</div></section>';
+      }).join("");
+    }
+
+    fetch(CATALOG_API, { method: "GET", cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then((data) => {
+        if (!data.ok) throw new Error("Catalog API error");
+        renderCatalog(data);
+      })
+      .catch((error) => {
+        console.error("NurLife catalog loading error:", error);
+        app.innerHTML = '<div class="error">Не удалось загрузить каталог. Попробуйте открыть магазин немного позже.</div>';
+      });
+  </script>
 </body>
 </html>
