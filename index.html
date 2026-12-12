@@ -10,10 +10,10 @@
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 16px 14px 90px; min-height: 100vh;
+      margin: 0; padding: 16px 14px 110px; min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: #18231f;
-      background: linear-gradient(rgba(12, 29, 23, .72), rgba(12, 29, 23, .82)),
+      background: linear-gradient(rgba(12, 29, 23, .72), rgba(12, 29, 23, .84)),
         url("https://raw.githubusercontent.com/Student5155/usman-bot/main/fon.jpg") center / cover fixed;
     }
     header { text-align: center; color: #fff; padding: 12px 0 20px; }
@@ -32,40 +32,58 @@
     .category::after { content: "＋"; flex: 0 0 auto; font-size: 21px; font-weight: 400; }
     .category-section[open] > .category::after { content: "−"; }
     .category-title { min-width: 0; }
-    .category-count {
-      margin-left: auto; flex: 0 0 auto; font-size: 12px; font-weight: 500;
-      color: #e0eee6; background: rgba(0,0,0,.18); padding: 4px 8px; border-radius: 20px;
-    }
+    .category-count { margin-left: auto; flex: 0 0 auto; font-size: 12px; font-weight: 500; color: #e0eee6; background: rgba(0,0,0,.18); padding: 4px 8px; border-radius: 20px; }
     .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 12px; }
-    .product {
-      min-width: 0; background: rgba(255,255,255,.97); border-radius: 15px;
-      padding: 10px; box-shadow: 0 5px 18px rgba(0,0,0,.18);
-      display: flex; flex-direction: column;
-    }
-    .product img, .placeholder {
-      width: 100%; aspect-ratio: 1 / 1; object-fit: contain;
-      border-radius: 10px; background: #f0f2ef;
-    }
+    .product { min-width: 0; background: rgba(255,255,255,.97); border-radius: 15px; padding: 10px; box-shadow: 0 5px 18px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+    .product img, .placeholder { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 10px; background: #f0f2ef; }
     .placeholder { display: grid; place-items: center; color: #8a978f; font-size: 12px; }
     .product-name { font-weight: 650; font-size: 14px; line-height: 1.35; margin: 10px 0 8px; overflow-wrap: anywhere; }
     .unit { color: #758078; font-size: 12px; margin-top: auto; min-height: 17px; }
     .product-bottom { display: flex; flex-direction: column; gap: 9px; margin-top: 9px; }
     .price { font-weight: 750; color: #16744c; font-size: 14px; }
-    .btn {
-      width: 100%; border: 0; border-radius: 9px; padding: 10px 8px;
-      background: #1c7952; color: white; font-size: 13px; font-weight: 650;
-    }
-    .btn:active { opacity: .8; }
-    .error { background: #fff; color: #8a2525; border-radius: 12px; padding: 16px; line-height: 1.5; }
-    @media (min-width: 620px) { body { max-width: 900px; margin: auto; } .products { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    .btn { width: 100%; border: 0; border-radius: 9px; padding: 11px 8px; background: #1c7952; color: white; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn:disabled { opacity: .55; }
+    .cart-fab { position: fixed; z-index: 5; left: 14px; right: 14px; bottom: 14px; max-width: 872px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: 14px; padding: 15px 18px; color: #fff; background: #16744c; box-shadow: 0 5px 24px #0005; font-size: 15px; font-weight: 750; cursor: pointer; }
+    .cart-fab[hidden] { display: none; }
+    .cart-badge { background: #fff; color: #16744c; border-radius: 30px; padding: 4px 9px; }
+    .overlay { position: fixed; inset: 0; z-index: 10; display: none; align-items: flex-end; justify-content: center; background: #0008; }
+    .overlay.visible { display: flex; }
+    .panel { width: 100%; max-width: 600px; max-height: 92vh; overflow: auto; background: #f7f8f6; border-radius: 22px 22px 0 0; padding: 20px 16px max(24px, env(safe-area-inset-bottom)); color: #18231f; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .panel-head h2 { margin: 0; font-size: 21px; }
+    .close { border: 0; background: #e8ece8; border-radius: 50%; width: 36px; height: 36px; font-size: 22px; cursor: pointer; }
+    .cart-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; padding: 13px 0; border-bottom: 1px solid #e1e6e1; }
+    .cart-row-name { font-weight: 650; font-size: 14px; line-height: 1.35; }
+    .cart-row-price { color: #64736a; font-size: 12px; margin-top: 5px; }
+    .qty { display: flex; align-items: center; gap: 9px; }
+    .qty button { border: 0; background: #e5eee8; color: #176b48; border-radius: 8px; width: 30px; height: 30px; font-size: 19px; cursor: pointer; }
+    .qty .remove { background: transparent; color: #9b4545; font-size: 15px; width: auto; }
+    .total-line { display: flex; justify-content: space-between; gap: 12px; padding: 17px 0; font-weight: 750; font-size: 17px; }
+    .hint { color: #6c786f; font-size: 12px; line-height: 1.45; margin: 0 0 14px; }
+    .empty { text-align: center; color: #6c786f; padding: 26px 10px; }
+    .field { display: block; margin: 13px 0; }
+    .field span { display: block; font-size: 13px; font-weight: 650; margin-bottom: 6px; }
+    .field input, .field textarea { width: 100%; border: 1px solid #d9e0da; border-radius: 10px; padding: 13px; font: inherit; font-size: 15px; background: white; color: #18231f; outline: none; }
+    .field input:focus, .field textarea:focus { border-color: #1c7952; }
+    .field textarea { min-height: 78px; resize: vertical; }
+    .notice { border-radius: 10px; background: #eaf2ec; color: #315b42; padding: 11px; font-size: 12px; line-height: 1.4; margin: 12px 0; }
+    .error { background: #fff0f0; color: #8a2525; border-radius: 10px; padding: 12px; line-height: 1.4; margin: 12px 0; font-size: 13px; }
+    .success { text-align: center; padding: 25px 8px; }
+    .success-mark { font-size: 42px; color: #16744c; }
+    .success h2 { margin: 8px 0; }
+    @media (min-width: 620px) { body { max-width: 900px; margin: auto; } .products { grid-template-columns: repeat(3, minmax(0,1fr)); } .overlay { align-items: center; padding: 20px; } .panel { border-radius: 22px; } }
   </style>
 </head>
 <body>
-  <header>
-    <h1>NUR.LIFE MARKET</h1>
-    <p>Каталог товаров</p>
-  </header>
+  <header><h1>NUR.LIFE MARKET</h1><p>Каталог товаров</p></header>
   <main id="app"><div id="status">Загружаем актуальный каталог…</div></main>
+  <button id="cartFab" class="cart-fab" type="button" hidden><span>Корзина</span><span><span id="cartCount" class="cart-badge">0</span>　<span id="cartTotal">0 ₽</span></span></button>
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <section class="panel">
+      <div class="panel-head"><h2 id="panelTitle">Ваша корзина</h2><button id="closePanel" class="close" type="button" aria-label="Закрыть">×</button></div>
+      <div id="panelBody"></div>
+    </section>
+  </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -73,82 +91,219 @@
     tg?.expand();
 
     const CATALOG_API = "https://nur-life-srm.vercel.app/api/public/catalog";
+    const CHECKOUT_API = "https://nur-life-srm.vercel.app/api/public/checkout";
     const app = document.getElementById("app");
+    const overlay = document.getElementById("overlay");
+    const panelBody = document.getElementById("panelBody");
+    const cartFab = document.getElementById("cartFab");
+    let catalog = [];
+    let cart = new Map();
+    let checkoutBusy = false;
 
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, (char) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       })[char]);
     }
+    function money(value) {
+      return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(Number(value || 0)) + " ₽";
+    }
+    function cartItems() { return [...cart.values()]; }
+    function cartCount() { return cartItems().reduce((sum, item) => sum + item.qty, 0); }
+    function cartTotal() { return cartItems().reduce((sum, item) => sum + (Number(item.price) || 0) * item.qty, 0); }
+    function hasUnknownPrice() { return cartItems().some(item => item.price == null); }
 
-    function addToCart(name) {
-      if (tg?.showPopup) {
-        tg.showPopup({
-          title: "NurLife",
-          message: "Чтобы уточнить наличие и оформить заказ: " + name,
-          buttons: [{ type: "ok", text: "Понятно" }]
-        });
-      } else {
-        alert("Чтобы оформить заказ, откройте магазин через Telegram.");
+    function updateCartFab() {
+      const count = cartCount();
+      cartFab.hidden = count === 0;
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = hasUnknownPrice() ? "Сумма уточняется" : money(cartTotal());
+    }
+    function addToCart(id) {
+      const product = catalog.find(item => item.id === id);
+      if (!product) return;
+      const current = cart.get(id);
+      cart.set(id, { ...product, qty: (current?.qty || 0) + 1 });
+      updateCartFab();
+      const button = app.querySelector('[data-add-id="' + CSS.escape(id) + '"]');
+      if (button) {
+        button.textContent = "Добавлено ✓";
+        setTimeout(() => { if (button.isConnected) button.textContent = "В корзине: " + (cart.get(id)?.qty || 0); }, 900);
       }
+    }
+    function changeQty(id, delta) {
+      const item = cart.get(id);
+      if (!item) return;
+      const next = item.qty + delta;
+      if (next <= 0) cart.delete(id);
+      else item.qty = next;
+      updateCartFab();
+      renderCart();
+    }
+    function removeItem(id) {
+      cart.delete(id);
+      updateCartFab();
+      renderCart();
+    }
+    function openPanel() {
+      overlay.classList.add("visible");
+      renderCart();
+    }
+    function closePanel() {
+      overlay.classList.remove("visible");
     }
 
     function renderCatalog(data) {
-      const products = data.products || [];
+      catalog = data.products || [];
       const categories = data.categories || [];
-      if (!products.length) {
+      if (!catalog.length) {
         app.innerHTML = '<div id="status">Сейчас в каталоге нет активных товаров.</div>';
         return;
       }
-
       const categoryOrder = new Map(categories.map((item, index) => [item.id, index]));
       const grouped = new Map();
-      products.forEach((product) => {
+      catalog.forEach(product => {
         const key = product.categoryId || "uncategorized";
         if (!grouped.has(key)) grouped.set(key, []);
         grouped.get(key).push(product);
       });
-
       const groups = [...grouped.entries()].sort((a, b) => {
         if (a[0] === "uncategorized") return 1;
         if (b[0] === "uncategorized") return -1;
         return (categoryOrder.get(a[0]) ?? 999) - (categoryOrder.get(b[0]) ?? 999);
       });
-
       app.innerHTML = groups.map(([categoryId, items]) => {
         const title = items[0]?.categoryName || "Другие товары";
-        const cards = items.map((product) => {
+        const cards = items.map(product => {
           const image = product.image
             ? '<img loading="lazy" src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" onerror="this.outerHTML=\'<div class=&quot;placeholder&quot;>Фото скоро появится</div>\'">'
             : '<div class="placeholder">Фото скоро появится</div>';
-          const price = product.price == null
-            ? "Уточняйте у менеджера"
-            : new Intl.NumberFormat("ru-RU").format(product.price) + " ₽";
+          const price = product.price == null ? "Цена уточняется" : money(product.price);
+          const inCart = cart.get(product.id);
           return '<article class="product">' + image +
             '<div class="product-name">' + escapeHtml(product.name) + '</div>' +
             '<div class="unit">' + escapeHtml(product.unit || "") + '</div>' +
             '<div class="product-bottom"><div class="price">' + price + '</div>' +
-            '<button class="btn" type="button" data-product-name="' + escapeHtml(product.name) + '">Уточнить</button></div></article>';
+            '<button class="btn" type="button" data-add-id="' + escapeHtml(product.id) + '">' +
+            (inCart ? "В корзине: " + inCart.qty : "В корзину") + '</button></div></article>';
         }).join("");
-        return '<details class="category-section"><summary class="category"><span class="category-title">' + escapeHtml(title) + '</span><span class="category-count">' + items.length + ' товаров</span></summary><div class="products">' + cards + '</div></details>';
+        return '<details class="category-section"><summary class="category"><span class="category-title">' +
+          escapeHtml(title) + '</span><span class="category-count">' + items.length +
+          ' товаров</span></summary><div class="products">' + cards + '</div></details>';
       }).join("");
     }
 
-    app.addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-product-name]");
-      if (button) addToCart(button.dataset.productName);
+    function renderCart() {
+      document.getElementById("panelTitle").textContent = "Ваша корзина";
+      const items = cartItems();
+      if (!items.length) {
+        panelBody.innerHTML = '<div class="empty">Корзина пока пуста.</div>';
+        return;
+      }
+      const rows = items.map(item => {
+        const line = item.price == null ? "Цена уточняется менеджером" : money(item.price * item.qty);
+        return '<div class="cart-row"><div><div class="cart-row-name">' + escapeHtml(item.name) +
+          '</div><div class="cart-row-price">' + line + '</div></div><div class="qty">' +
+          '<button type="button" data-minus="' + escapeHtml(item.id) + '">−</button><b>' + item.qty +
+          '</b><button type="button" data-plus="' + escapeHtml(item.id) + '">+</button>' +
+          '<button class="remove" type="button" data-remove="' + escapeHtml(item.id) + '">×</button></div></div>';
+      }).join("");
+      const totalLabel = hasUnknownPrice() ? "Итоговую сумму подтвердит менеджер" : money(cartTotal());
+      panelBody.innerHTML = rows +
+        '<div class="total-line"><span>Итого</span><span>' + totalLabel + '</span></div>' +
+        '<p class="hint">Точная стоимость и наличие будут подтверждены менеджером. Заказ поступит в NurLife CRM.</p>' +
+        '<button class="btn" type="button" id="checkoutBtn">Перейти к оформлению</button>';
+    }
+
+    function renderCheckout() {
+      document.getElementById("panelTitle").textContent = "Оформление заказа";
+      panelBody.innerHTML =
+        '<form id="checkoutForm">' +
+        '<label class="field"><span>Ваше имя *</span><input name="name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Как к вам обращаться"></label>' +
+        '<label class="field"><span>Телефон *</span><input name="phone" required type="tel" maxlength="20" autocomplete="tel" placeholder="+7 999 123-45-67"></label>' +
+        '<label class="field"><span>Адрес доставки</span><input name="address" maxlength="500" autocomplete="street-address" placeholder="Город, улица, дом"></label>' +
+        '<label class="field"><span>Комментарий к заказу</span><textarea name="comment" maxlength="2000" placeholder="Пожелания, удобное время и т.д."></textarea></label>' +
+        '<div class="notice">После отправки заказ появится в CRM со статусом «Новый». Менеджер свяжется с вами для подтверждения наличия и стоимости.</div>' +
+        '<div id="checkoutError"></div>' +
+        '<button class="btn" id="submitOrder" type="submit">Отправить заказ</button>' +
+        '<button class="btn" id="backToCart" type="button" style="margin-top:9px;background:#e5eee8;color:#176b48">Вернуться в корзину</button>' +
+        '</form>';
+    }
+
+    async function submitOrder(form) {
+      if (checkoutBusy) return;
+      if (!tg?.initData) {
+        document.getElementById("checkoutError").innerHTML = '<div class="error">Оформление доступно при открытии магазина через Telegram.</div>';
+        return;
+      }
+      const data = new FormData(form);
+      const name = String(data.get("name") || "").trim();
+      const phone = String(data.get("phone") || "").trim();
+      const address = String(data.get("address") || "").trim();
+      const comment = String(data.get("comment") || "").trim();
+      if (cart.size === 0) return;
+      checkoutBusy = true;
+      const submit = document.getElementById("submitOrder");
+      submit.disabled = true;
+      submit.textContent = "Отправляем…";
+      document.getElementById("checkoutError").innerHTML = "";
+      try {
+        const requestId = crypto.randomUUID();
+        const response = await fetch(CHECKOUT_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            initData: tg.initData, requestId, name, phone, address, comment,
+            items: cartItems().map(item => ({ productId: item.id, qty: item.qty }))
+          })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || "Не удалось отправить заказ");
+        cart.clear();
+        updateCartFab();
+        document.getElementById("panelTitle").textContent = "Заказ принят";
+        panelBody.innerHTML = '<div class="success"><div class="success-mark">✓</div><h2>Спасибо за заказ!</h2>' +
+          '<p>Номер заказа: <b>' + escapeHtml(result.order_number || "—") + '</b></p>' +
+          '<p>Заказ передан менеджеру NurLife. С вами свяжутся для подтверждения.</p>' +
+          '<button class="btn" id="finishOrder" type="button">Продолжить покупки</button></div>';
+      } catch (error) {
+        document.getElementById("checkoutError").innerHTML = '<div class="error">' + escapeHtml(error.message || "Ошибка оформления заказа") + '</div>';
+        submit.disabled = false;
+        submit.textContent = "Повторить отправку";
+      } finally {
+        checkoutBusy = false;
+      }
+    }
+
+    app.addEventListener("click", event => {
+      const button = event.target.closest("button[data-add-id]");
+      if (button) addToCart(button.dataset.addId);
+    });
+    cartFab.addEventListener("click", openPanel);
+    document.getElementById("closePanel").addEventListener("click", closePanel);
+    overlay.addEventListener("click", event => { if (event.target === overlay) closePanel(); });
+    panelBody.addEventListener("click", event => {
+      const minus = event.target.closest("[data-minus]");
+      const plus = event.target.closest("[data-plus]");
+      const remove = event.target.closest("[data-remove]");
+      if (minus) changeQty(minus.dataset.minus, -1);
+      else if (plus) changeQty(plus.dataset.plus, 1);
+      else if (remove) removeItem(remove.dataset.remove);
+      else if (event.target.closest("#checkoutBtn")) renderCheckout();
+      else if (event.target.closest("#backToCart")) renderCart();
+      else if (event.target.closest("#finishOrder")) closePanel();
+    });
+    panelBody.addEventListener("submit", event => {
+      if (event.target.id === "checkoutForm") {
+        event.preventDefault();
+        submitOrder(event.target);
+      }
     });
 
     fetch(CATALOG_API, { method: "GET", cache: "no-store" })
-      .then((response) => {
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        return response.json();
-      })
-      .then((data) => {
-        if (!data.ok) throw new Error("Catalog API error");
-        renderCatalog(data);
-      })
-      .catch((error) => {
+      .then(response => { if (!response.ok) throw new Error("HTTP " + response.status); return response.json(); })
+      .then(data => { if (!data.ok) throw new Error("Catalog API error"); renderCatalog(data); })
+      .catch(error => {
         console.error("NurLife catalog loading error:", error);
         app.innerHTML = '<div class="error">Не удалось загрузить каталог. Попробуйте открыть магазин немного позже.</div>';
       });
