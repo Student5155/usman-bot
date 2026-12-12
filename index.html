@@ -20,8 +20,23 @@
     header h1 { margin: 0; font-size: 25px; letter-spacing: 2px; }
     header p { margin: 7px 0 0; color: #d5e4da; font-size: 13px; }
     #status { color: #fff; text-align: center; padding: 24px 12px; }
-    .category { color: #fff; font-size: 17px; font-weight: 700; margin: 25px 2px 12px; }
-    .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .category-section { margin: 18px 0 12px; }
+    .category {
+      list-style: none; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; color: #fff; font-size: 16px; font-weight: 700;
+      padding: 15px 16px; margin: 0; border-radius: 13px;
+      background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.22);
+      backdrop-filter: blur(8px); cursor: pointer; user-select: none;
+    }
+    .category::-webkit-details-marker { display: none; }
+    .category::after { content: "＋"; flex: 0 0 auto; font-size: 21px; font-weight: 400; }
+    .category-section[open] > .category::after { content: "−"; }
+    .category-title { min-width: 0; }
+    .category-count {
+      margin-left: auto; flex: 0 0 auto; font-size: 12px; font-weight: 500;
+      color: #e0eee6; background: rgba(0,0,0,.18); padding: 4px 8px; border-radius: 20px;
+    }
+    .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 12px; }
     .product {
       min-width: 0; background: rgba(255,255,255,.97); border-radius: 15px;
       padding: 10px; box-shadow: 0 5px 18px rgba(0,0,0,.18);
@@ -115,7 +130,7 @@
             '<div class="product-bottom"><div class="price">' + price + '</div>' +
             '<button class="btn" type="button" data-product-name="' + escapeHtml(product.name) + '">Уточнить</button></div></article>';
         }).join("");
-        return '<section><h2 class="category">' + escapeHtml(title) + '</h2><div class="products">' + cards + '</div></section>';
+        return '<details class="category-section"><summary class="category"><span class="category-title">' + escapeHtml(title) + '</span><span class="category-count">' + items.length + ' товаров</span></summary><div class="products">' + cards + '</div></details>';
       }).join("");
     }
 
