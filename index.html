@@ -57,6 +57,7 @@
     .product { min-width: 0; background: rgba(255,255,255,.97); border-radius: 15px; padding: 10px; box-shadow: 0 5px 18px rgba(0,0,0,.18); display: flex; flex-direction: column; }
     .product img, .placeholder { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 10px; background: #f0f2ef; }
     .placeholder { display: grid; place-items: center; color: #8a978f; font-size: 12px; }
+    .placeholder[hidden] { display: none; }
     .product-name { font-weight: 650; font-size: 14px; line-height: 1.35; margin: 10px 0 8px; overflow-wrap: anywhere; }
     .details-btn { width: 100%; border: 1px solid #cbd9ce; border-radius: 9px; padding: 10px 8px; background: #eef4ef; color: #176b48; font-size: 13px; font-weight: 700; cursor: pointer; }
     .product-photo { cursor: zoom-in; }
@@ -257,7 +258,7 @@
       function renderProductCards(items) {
         return items.map(product => {
           const image = product.image
-            ? '<img loading="lazy" src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" onerror="this.outerHTML=\\'<div class=&quot;placeholder&quot;>Фото скоро появится</div>\\'">'
+            ? '<img loading="lazy" src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="placeholder" hidden>Фото скоро появится</div>'
             : '<div class="placeholder">Фото скоро появится</div>';
           const price = product.price == null ? "Цена уточняется" : money(product.price);
           const inCart = cart.get(product.id);
