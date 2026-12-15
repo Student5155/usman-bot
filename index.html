@@ -228,7 +228,8 @@
         return;
       }
       const categoryOrder = new Map(categories.map((item, index) => [item.id, index]));
-      const grouped = new Map();
+      const categoryNames = new Map(categories.map(item => [item.id, item.name]));
+      const grouped = new Map(categories.map(item => [item.id, []]));
       catalog.forEach(product => {
         const key = product.categoryId || "uncategorized";
         if (!grouped.has(key)) grouped.set(key, []);
@@ -240,7 +241,12 @@
         return (categoryOrder.get(a[0]) ?? 999) - (categoryOrder.get(b[0]) ?? 999);
       });
       app.innerHTML = groups.map(([categoryId, items]) => {
-        const title = items[0]?.categoryName || "Другие товары";
+        const title = items[0]?.categoryName || categoryNames.get(categoryId) || "Другие товары";
+        if (items.length === 0) {
+          return '<details class="category-section"><summary class="category"><span class="category-title">' +
+            escapeHtml(title) + '</span><span class="category-count">0 товаров</span></summary>' +
+            '<div class="empty">Товары скоро появятся.</div></details>';
+        }
         const cards = items.map(product => {
           const image = product.image
             ? '<img loading="lazy" src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" onerror="this.outerHTML=\'<div class=&quot;placeholder&quot;>Фото скоро появится</div>\'">'
