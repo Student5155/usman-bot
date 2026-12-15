@@ -160,9 +160,12 @@
       document.getElementById("cartCount").textContent = count;
       document.getElementById("cartTotal").textContent = hasUnknownPrice() ? "Сумма уточняется" : money(cartTotal());
     }
+    function isComingSoonProduct(product) {
+      return String(product?.categoryName || "").trim().toLocaleLowerCase("ru-RU") === "шампунь";
+    }
     function addToCart(id) {
       const product = catalog.find(item => item.id === id);
-      if (!product) return;
+      if (!product || isComingSoonProduct(product)) return;
       const current = cart.get(id);
       cart.set(id, { ...product, qty: (current?.qty || 0) + 1 });
       updateCartFab();
@@ -221,11 +224,12 @@
       panelBody.innerHTML = photo + thumbs +
         (images.length > 1 ? '<div class="detail-nav"><button type="button" data-gallery-prev aria-label="Предыдущее фото">‹</button><span class="hint">Фото ' + (detailImageIndex + 1) + ' из ' + images.length + '</span><button type="button" data-gallery-next aria-label="Следующее фото">›</button></div>' : '') +
         '<h3 style="font-size:19px;line-height:1.35;margin:16px 0 7px">' + escapeHtml(product.name) + '</h3>' +
-        '<div class="price" style="font-size:18px">' + (product.price == null ? 'Цена уточняется' : money(product.price)) + '</div>' +
+        '<div class="price" style="font-size:18px">' + (isComingSoonProduct(product) ? 'Скоро в наличии' : product.price == null ? 'Цена уточняется' : money(product.price)) + '</div>' +
         (product.unit ? '<p class="hint" style="margin-top:7px">' + escapeHtml(product.unit) + '</p>' : '') +
         '<div class="detail-description">' + escapeHtml(product.description || 'Описание товара пока не добавлено.') + '</div>' +
-        '<button class="btn" type="button" data-detail-add="' + escapeHtml(product.id) + '">' +
-        (inCart ? 'Добавить ещё · в корзине ' + inCart.qty : 'Добавить в корзину') + '</button>';
+        '<button class="btn" type="button" data-detail-add="' + escapeHtml(product.id) + '"' +
+        (isComingSoonProduct(product) ? ' disabled aria-disabled="true"' : '') + '>' +
+        (isComingSoonProduct(product) ? 'Скоро в наличии' : inCart ? 'Добавить ещё · в корзине ' + inCart.qty : 'Добавить в корзину') + '</button>';
     }
 
     function openPhotoZoom(src) {
@@ -245,12 +249,28 @@
         String(item.name || "").trim().toLocaleLowerCase("ru-RU") === "мыло и шампуни"
       );
       const soapCategoryId = soapCategory?.id;
+      const categoryParentId = item => item.parent_id || item.parentId || null;
+      const soapCategoryIds = new Set(soapCategoryId ? [soapCategoryId] : []);
+      let addedSoapChild = true;
+      while (addedSoapChild) {
+        addedSoapChild = false;
+        categories.forEach(item => {
+          if (soapCategoryIds.has(categoryParentId(item)) && !soapCategoryIds.has(item.id)) {
+            soapCategoryIds.add(item.id);
+            addedSoapChild = true;
+          }
+        });
+      }
       const healthProducts = soapCategoryId
-        ? catalog.filter(product => product.categoryId !== soapCategoryId)
+        ? catalog.filter(product => !soapCategoryIds.has(product.categoryId))
         : catalog;
       const soapProducts = soapCategoryId
-        ? catalog.filter(product => product.categoryId === soapCategoryId)
+        ? catalog.filter(product => soapCategoryIds.has(product.categoryId))
         : [];
+      const healthCategoryIds = categories.filter(item => !soapCategoryIds.has(item.id)).map(item => item.id);
+      const soapSubcategoryIds = categories
+        .filter(item => soapCategoryIds.has(item.id) && item.id !== soapCategoryId)
+        .map(item => item.id);
 
       const categoryOrder = new Map(categories.map((item, index) => [item.id, index]));
       const categoryNames = new Map(categories.map(item => [item.id, item.name]));
@@ -260,24 +280,22 @@
           const image = product.image
             ? '<img loading="lazy" src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="placeholder" hidden>Фото скоро появится</div>'
             : '<div class="placeholder">Фото скоро появится</div>';
-          const price = product.price == null ? "Цена уточняется" : money(product.price);
+          const comingSoon = isComingSoonProduct(product);
+          const price = comingSoon ? "Скоро в наличии" : product.price == null ? "Цена уточняется" : money(product.price);
           const inCart = cart.get(product.id);
           return '<article class="product">' + image +
             '<div class="product-name">' + escapeHtml(product.name) + '</div>' +
             '<div class="unit">' + escapeHtml(product.unit || "") + '</div>' +
             '<div class="product-bottom"><div class="price">' + price + '</div>' +
             '<button class="details-btn" type="button" data-details-id="' + escapeHtml(product.id) + '">Подробнее о товаре</button>' +
-            '<button class="btn" type="button" data-add-id="' + escapeHtml(product.id) + '">' +
-            (inCart ? "В корзине: " + inCart.qty : "В корзину") + '</button></div></article>';
+            '<button class="btn" type="button" data-add-id="' + escapeHtml(product.id) + '"' +
+            (comingSoon ? ' disabled aria-disabled="true"' : '') + '>' +
+            (comingSoon ? "Скоро в наличии" : inCart ? "В корзине: " + inCart.qty : "В корзину") + '</button></div></article>';
         }).join("");
       }
 
-      function renderSubcategories(products, excludeCategoryId) {
-        const grouped = new Map(
-          categories
-            .filter(item => item.id !== excludeCategoryId)
-            .map(item => [item.id, []])
-        );
+      function renderSubcategories(products, categoryIds) {
+        const grouped = new Map(categoryIds.map(id => [id, []]));
         products.forEach(product => {
           const key = product.categoryId || "uncategorized";
           if (!grouped.has(key)) grouped.set(key, []);
@@ -316,10 +334,16 @@
           '<div class="collection-content">' + content + '</div></details>';
       }
 
-      const healthContent = renderSubcategories(healthProducts, soapCategoryId) ||
+      const healthContent = renderSubcategories(healthProducts, healthCategoryIds) ||
         '<div class="collection-empty">В этой коллекции пока нет товаров.</div>';
+      const soapDirectProducts = soapProducts.filter(product => product.categoryId === soapCategoryId);
+      const soapNestedProducts = soapProducts.filter(product => product.categoryId !== soapCategoryId);
+      const soapGroups = renderSubcategories(soapNestedProducts, soapSubcategoryIds);
+      const soapDirectContent = soapDirectProducts.length
+        ? '<div class="products">' + renderProductCards(soapDirectProducts) + '</div>'
+        : '';
       const soapContent = soapProducts.length
-        ? '<div class="products">' + renderProductCards(soapProducts) + '</div>'
+        ? soapDirectContent + soapGroups
         : '<div class="collection-empty">Новые товары появятся здесь.</div>';
 
       app.innerHTML = '<div class="collections-grid">' +
