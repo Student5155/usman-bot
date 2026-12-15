@@ -36,6 +36,23 @@
     .category-section[open] > .category::after { content: "−"; }
     .category-title { min-width: 0; }
     .category-count { margin-left: auto; flex: 0 0 auto; font-size: 12px; font-weight: 500; color: #e0eee6; background: rgba(0,0,0,.18); padding: 4px 8px; border-radius: 20px; }
+    .collections-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 14px 0; }
+    .collection-section { min-width: 0; overflow: hidden; border-radius: 18px; background: rgba(20,46,36,.78); border: 1px solid rgba(157,205,174,.24); box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+    .collection-banner { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 220px; padding: 18px; overflow: hidden; color: #fff; cursor: pointer; list-style: none; background: linear-gradient(145deg,#287351,#10251e); }
+    .collection-banner::-webkit-details-marker { display: none; }
+    .collection-cover { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .68; }
+    .collection-cover-fallback { position: absolute; z-index: -2; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 72% 26%,rgba(213,239,218,.45),transparent 24%),linear-gradient(145deg,#4b9271,#10251e 76%); }
+    .collection-cover-fallback span { font-size: 86px; filter: drop-shadow(0 8px 18px rgba(0,0,0,.3)); }
+    .collection-banner::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg,rgba(5,20,14,.04) 10%,rgba(5,20,14,.28) 42%,rgba(5,20,14,.91) 100%); }
+    .collection-copy { display: grid; gap: 8px; width: 100%; }
+    .collection-kicker { font-size: 10px; font-weight: 750; letter-spacing: 1.7px; color: #d9ecdf; text-transform: uppercase; }
+    .collection-title { font-size: clamp(20px,5vw,26px); line-height: 1.15; font-weight: 800; letter-spacing: .4px; }
+    .collection-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+    .collection-count { color: #e4eee7; font-size: 12px; }
+    .collection-cta { border-radius: 30px; padding: 7px 11px; background: #fff; color: #176b48; font-size: 12px; font-weight: 750; white-space: nowrap; }
+    .collection-content { padding: 0 12px 14px; }
+    .collection-content .category-section { margin: 10px 0 0; }
+    .collection-empty { margin: 10px 0 0; border-radius: 12px; padding: 18px 14px; background: rgba(255,255,255,.08); color: #e2ece5; text-align: center; font-size: 14px; line-height: 1.5; }
     .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 12px; }
     .product { min-width: 0; background: rgba(255,255,255,.97); border-radius: 15px; padding: 10px; box-shadow: 0 5px 18px rgba(0,0,0,.18); display: flex; flex-direction: column; }
     .product img, .placeholder { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 10px; background: #f0f2ef; }
@@ -88,7 +105,7 @@
     .success { text-align: center; padding: 25px 8px; }
     .success-mark { font-size: 42px; color: #16744c; }
     .success h2 { margin: 8px 0; }
-    @media (min-width: 620px) { body { max-width: 900px; margin: auto; } .products { grid-template-columns: repeat(3, minmax(0,1fr)); } .overlay { align-items: center; padding: 20px; } .panel { border-radius: 22px; } }
+    @media (min-width: 620px) { body { max-width: 900px; margin: auto; } .collections-grid { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; } .products { grid-template-columns: repeat(3, minmax(0,1fr)); } .overlay { align-items: center; padding: 20px; } .panel { border-radius: 22px; } }
   </style>
 </head>
 <body>
@@ -223,33 +240,24 @@
     function renderCatalog(data) {
       catalog = data.products || [];
       const categories = data.categories || [];
-      if (!catalog.length) {
-        app.innerHTML = '<div id="status">Сейчас в каталоге нет активных товаров.</div>';
-        return;
-      }
+      const soapCategory = categories.find(item =>
+        String(item.name || "").trim().toLocaleLowerCase("ru-RU") === "мыло и шампуни"
+      );
+      const soapCategoryId = soapCategory?.id;
+      const healthProducts = soapCategoryId
+        ? catalog.filter(product => product.categoryId !== soapCategoryId)
+        : catalog;
+      const soapProducts = soapCategoryId
+        ? catalog.filter(product => product.categoryId === soapCategoryId)
+        : [];
+
       const categoryOrder = new Map(categories.map((item, index) => [item.id, index]));
       const categoryNames = new Map(categories.map(item => [item.id, item.name]));
-      const grouped = new Map(categories.map(item => [item.id, []]));
-      catalog.forEach(product => {
-        const key = product.categoryId || "uncategorized";
-        if (!grouped.has(key)) grouped.set(key, []);
-        grouped.get(key).push(product);
-      });
-      const groups = [...grouped.entries()].sort((a, b) => {
-        if (a[0] === "uncategorized") return 1;
-        if (b[0] === "uncategorized") return -1;
-        return (categoryOrder.get(a[0]) ?? 999) - (categoryOrder.get(b[0]) ?? 999);
-      });
-      app.innerHTML = groups.map(([categoryId, items]) => {
-        const title = items[0]?.categoryName || categoryNames.get(categoryId) || "Другие товары";
-        if (items.length === 0) {
-          return '<details class="category-section"><summary class="category"><span class="category-title">' +
-            escapeHtml(title) + '</span><span class="category-count">0 товаров</span></summary>' +
-            '<div class="empty">Товары скоро появятся.</div></details>';
-        }
-        const cards = items.map(product => {
+
+      function renderProductCards(items) {
+        return items.map(product => {
           const image = product.image
-            ? '<img loading="lazy" src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" onerror="this.outerHTML=\'<div class=&quot;placeholder&quot;>Фото скоро появится</div>\'">'
+            ? '<img loading="lazy" src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" onerror="this.outerHTML=\\'<div class=&quot;placeholder&quot;>Фото скоро появится</div>\\'">'
             : '<div class="placeholder">Фото скоро появится</div>';
           const price = product.price == null ? "Цена уточняется" : money(product.price);
           const inCart = cart.get(product.id);
@@ -261,10 +269,62 @@
             '<button class="btn" type="button" data-add-id="' + escapeHtml(product.id) + '">' +
             (inCart ? "В корзине: " + inCart.qty : "В корзину") + '</button></div></article>';
         }).join("");
-        return '<details class="category-section"><summary class="category"><span class="category-title">' +
-          escapeHtml(title) + '</span><span class="category-count">' + items.length +
-          ' товаров</span></summary><div class="products">' + cards + '</div></details>';
-      }).join("");
+      }
+
+      function renderSubcategories(products, excludeCategoryId) {
+        const grouped = new Map(
+          categories
+            .filter(item => item.id !== excludeCategoryId)
+            .map(item => [item.id, []])
+        );
+        products.forEach(product => {
+          const key = product.categoryId || "uncategorized";
+          if (!grouped.has(key)) grouped.set(key, []);
+          grouped.get(key).push(product);
+        });
+        const groups = [...grouped.entries()].sort((a, b) => {
+          if (a[0] === "uncategorized") return 1;
+          if (b[0] === "uncategorized") return -1;
+          return (categoryOrder.get(a[0]) ?? 999) - (categoryOrder.get(b[0]) ?? 999);
+        });
+        return groups.map(([categoryId, items]) => {
+          const title = items[0]?.categoryName || categoryNames.get(categoryId) || "Другие товары";
+          if (!items.length) {
+            return '<details class="category-section"><summary class="category"><span class="category-title">' +
+              escapeHtml(title) + '</span><span class="category-count">0 товаров</span></summary>' +
+              '<div class="empty">Товары скоро появятся.</div></details>';
+          }
+          return '<details class="category-section"><summary class="category"><span class="category-title">' +
+            escapeHtml(title) + '</span><span class="category-count">' + items.length +
+            ' товаров</span></summary><div class="products">' + renderProductCards(items) + '</div></details>';
+        }).join("");
+      }
+
+      function renderCollection(title, items, content, fallback) {
+        const featuredImage = items.find(product => product.image)?.image;
+        const cover = featuredImage
+          ? '<img class="collection-cover" src="' + escapeHtml(featuredImage) + '" alt="">'
+          : '<div class="collection-cover-fallback" aria-hidden="true"><span>' + fallback + '</span></div>';
+        const count = items.length;
+        const countLabel = count + (count === 1 ? " товар" : count >= 2 && count <= 4 ? " товара" : " товаров");
+        return '<details class="collection-section"><summary class="collection-banner">' + cover +
+          '<span class="collection-copy"><span class="collection-kicker">Коллекция NurLife</span>' +
+          '<span class="collection-title">' + escapeHtml(title) + '</span>' +
+          '<span class="collection-actions"><span class="collection-count">' + countLabel +
+          '</span><span class="collection-cta">Смотреть каталог　↗</span></span></span></summary>' +
+          '<div class="collection-content">' + content + '</div></details>';
+      }
+
+      const healthContent = renderSubcategories(healthProducts, soapCategoryId) ||
+        '<div class="collection-empty">В этой коллекции пока нет товаров.</div>';
+      const soapContent = soapProducts.length
+        ? '<div class="products">' + renderProductCards(soapProducts) + '</div>'
+        : '<div class="collection-empty">Новые товары появятся здесь.</div>';
+
+      app.innerHTML = '<div class="collections-grid">' +
+        renderCollection("БАДЫ И ВИТАМИНЫ", healthProducts, healthContent, "✦") +
+        renderCollection("Мыло и шампуни", soapProducts, soapContent, "🧼") +
+        '</div>';
     }
 
     function renderCart() {
